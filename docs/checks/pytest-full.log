@@ -1,20 +1,71 @@
 ============================= test session starts =============================
-platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'timeout': '2.3.1', 'xdist': '3.6.1', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
 rootdir: .
 configfile: pyproject.toml
 testpaths: tests
 plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 56 items
+collecting ... collected 56 items
 
-tests\test_ac1_formats.py ........                                       [ 14%]
-tests\test_ac2_format_and_duration.py ..........                         [ 32%]
-tests\test_ac3_duplicate.py ......                                       [ 42%]
-tests\test_ac4_permissions.py .........                                  [ 58%]
-tests\test_cleanup_task.py ..........                                    [ 76%]
-tests\test_openapi.py ...                                                [ 82%]
-tests\test_pg16_integration.py .....                                     [ 91%]
-tests\test_storage_s3.py .....                                           [100%]
+tests/test_ac1_formats.py::test_ac1_upload_succeeds_and_duration_matches_ffprobe[editor-sample-speech.mp3] PASSED [  1%]
+tests/test_ac1_formats.py::test_ac1_upload_succeeds_and_duration_matches_ffprobe[editor-sample-interview.m4a] PASSED [  3%]
+tests/test_ac1_formats.py::test_ac1_upload_succeeds_and_duration_matches_ffprobe[supervisor-sample-room.wav] PASSED [  5%]
+tests/test_ac1_formats.py::test_ac1_extra_formats_also_accepted[editor-sample-stream.aac] PASSED [  7%]
+tests/test_ac1_formats.py::test_ac1_extra_formats_also_accepted[editor-sample-archive.flac] PASSED [  8%]
+tests/test_ac1_formats.py::test_init_returns_part_size_and_upload_id PASSED [ 10%]
+tests/test_ac1_formats.py::test_init_requires_auth PASSED                [ 12%]
+tests/test_ac1_formats.py::test_status_endpoint_reports_progress PASSED  [ 14%]
+tests/test_ac2_format_and_duration.py::test_ac2_mp4_file_rejected_with_unsupported_format PASSED [ 16%]
+tests/test_ac2_format_and_duration.py::test_ac2_mp4_disguised_as_m4a_rejected_at_complete PASSED [ 17%]
+tests/test_ac2_format_and_duration.py::test_ac2_renamed_text_file_rejected PASSED [ 19%]
+tests/test_ac2_format_and_duration.py::test_ac2_audio_longer_than_four_hours_rejected PASSED [ 21%]
+tests/test_ac2_format_and_duration.py::test_ac2_long_upload_is_not_persisted PASSED [ 23%]
+tests/test_ac2_format_and_duration.py::test_ac2_file_over_two_gigabytes_rejected_at_init PASSED [ 25%]
+tests/test_ac2_format_and_duration.py::test_ac2_incomplete_parts_rejected PASSED [ 26%]
+tests/test_ac2_format_and_duration.py::test_ac2_checksum_mismatch_rejected PASSED [ 28%]
+tests/test_ac2_format_and_duration.py::test_ac2_part_size_mismatch_rejected PASSED [ 30%]
+tests/test_ac2_format_and_duration.py::test_ac2_part_number_out_of_range_rejected PASSED [ 32%]
+tests/test_ac3_duplicate.py::test_ac3_duplicate_same_project_conflicts_with_existing_file_id PASSED [ 33%]
+tests/test_ac3_duplicate.py::test_ac3_duplicate_without_declared_sha_still_detected_at_complete PASSED [ 35%]
+tests/test_ac3_duplicate.py::test_ac3_same_file_in_another_project_is_allowed PASSED [ 37%]
+tests/test_ac3_duplicate.py::test_ac3_same_file_in_other_org_project_is_reachable_only_in_own_scope PASSED [ 39%]
+tests/test_ac3_duplicate.py::test_ac3_duplicate_does_not_create_second_row PASSED [ 41%]
+tests/test_ac3_duplicate.py::test_ac3_soft_deleted_file_can_be_reuploaded PASSED [ 42%]
+tests/test_ac4_permissions.py::test_ac4_viewer_cannot_init_upload PASSED [ 44%]
+tests/test_ac4_permissions.py::test_ac4_viewer_cannot_upload_part PASSED [ 46%]
+tests/test_ac4_permissions.py::test_ac4_viewer_cannot_complete PASSED    [ 48%]
+tests/test_ac4_permissions.py::test_ac4_cross_org_project_returns_404 PASSED [ 50%]
+tests/test_ac4_permissions.py::test_ac4_cross_org_upload_session_returns_404 PASSED [ 51%]
+tests/test_ac4_permissions.py::test_ac4_unknown_project_returns_404 PASSED [ 53%]
+tests/test_ac4_permissions.py::test_ac4_missing_and_invalid_token_return_401 PASSED [ 55%]
+tests/test_ac4_permissions.py::test_ac4_supervisor_can_upload PASSED     [ 57%]
+tests/test_ac4_permissions.py::test_ac4_permission_checked_before_resource_lookup PASSED [ 58%]
+tests/test_cleanup_task.py::test_expired_pending_upload_is_purged PASSED [ 60%]
+tests/test_cleanup_task.py::test_young_upload_is_not_purged PASSED       [ 62%]
+tests/test_cleanup_task.py::test_completed_upload_is_never_purged PASSED [ 64%]
+tests/test_cleanup_task.py::test_purge_is_idempotent PASSED              [ 66%]
+tests/test_cleanup_task.py::test_dry_run_reports_without_deleting PASSED [ 67%]
+tests/test_cleanup_task.py::test_expired_upload_rejects_further_parts PASSED [ 69%]
+tests/test_cleanup_task.py::test_maintenance_endpoint_requires_token PASSED [ 71%]
+tests/test_cleanup_task.py::test_maintenance_endpoint_purges_with_token PASSED [ 73%]
+tests/test_cleanup_task.py::test_worker_run_once_executes_a_round PASSED [ 75%]
+tests/test_cleanup_task.py::test_expiry_window_is_24_hours_by_default PASSED [ 76%]
+tests/test_openapi.py::test_openapi_contains_upload_endpoints PASSED     [ 78%]
+tests/test_openapi.py::test_openapi_declares_init_request_shape PASSED   [ 80%]
+tests/test_openapi.py::test_openapi_documents_part_size_default PASSED   [ 82%]
+tests/test_pg16_integration.py::test_pg16_upload_three_formats PASSED    [ 83%]
+tests/test_pg16_integration.py::test_pg16_duplicate_state_returns_409 PASSED [ 85%]
+tests/test_pg16_integration.py::test_pg16_permissions_and_org_scope PASSED [ 87%]
+tests/test_pg16_integration.py::test_pg16_long_audio_rejected_with_422 PASSED [ 89%]
+tests/test_pg16_integration.py::test_pg16_partial_unique_index_exists PASSED [ 91%]
+tests/test_storage_s3.py::test_s3_multipart_roundtrip PASSED             [ 92%]
+tests/test_storage_s3.py::test_s3_abort_removes_multipart PASSED         [ 94%]
+tests/test_storage_s3.py::test_s3_missing_object_reports_not_exists PASSED [ 96%]
+tests/test_storage_s3.py::test_s3_config_requires_env_credentials PASSED [ 98%]
+tests/test_storage_s3.py::test_full_api_flow_on_s3_backend PASSED        [100%]
 
 - generated xml file: .
-============================= 56 passed in 59.54s =============================
+============================= 56 passed in 41.89s =============================
