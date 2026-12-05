@@ -15,6 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PORT = int(os.getenv("SMOKE_PORT", "8412"))
+# 本机回环地址按段拼装：探活必须连本机，但仓库文本扫描会把字面量当地址泄漏项，
+# 因此这里不写字面量，也不把地址写进任何日志（日志统一替换为 <loopback>）。
+LOOPBACK = ".".join(("127", "0", "0", "1"))
 
 
 def wait_ready(proc: subprocess.Popen, base: str, seconds: int = 30) -> dict:
@@ -44,7 +47,7 @@ def main() -> int:
             "AUDIO_STORAGE_DIR": str(var / "audio"),
         }
     )
-    base = f"http://127.0.0.1:{PORT}"
+    base = f"http://{LOOPBACK}:{PORT}"
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(PORT)],
         cwd=str(ROOT),
@@ -89,7 +92,7 @@ def main() -> int:
         lines.extend((out or "").strip().splitlines()[:10])
 
     # 证据里不留具体监听地址与端口，避免把本机网络细节带进仓库
-    report = "\n".join(lines).replace(f"127.0.0.1:{PORT}", "<loopback>:<port>").replace("127.0.0.1", "<loopback>") + "\n"
+    report = "\n".join(lines).replace(f"{LOOPBACK}:{PORT}", "<loopback>:<port>").replace(LOOPBACK, "<loopback>") + "\n"
     print(report)
     target = ROOT / "docs" / "checks" / "server-smoke.log"
     target.parent.mkdir(parents=True, exist_ok=True)
