@@ -1,0 +1,10 @@
+[project]
+name = "clawhunt-2272-ip-audio-upload"
+version = "0.1.0"
+description = "会员空间平台 个人 IP 内容助手 - 播客录音分片上传与格式校验接口"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

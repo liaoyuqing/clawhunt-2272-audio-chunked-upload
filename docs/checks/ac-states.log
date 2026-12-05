@@ -1,0 +1,10 @@
+AC	检查项	期望	实测	结果	证据
+AC1	upload sample-speech.mp3	期望=HTTP 201 且 |duration_ms - ffprobe| < 1000ms	实测=HTTP 201, api=10000ms, ffprobe=10000ms, delta=0ms	PASS	docs/checks/ac1-formats.log
+AC1	upload sample-interview.m4a	期望=HTTP 201 且 |duration_ms - ffprobe| < 1000ms	实测=HTTP 201, api=12000ms, ffprobe=12000ms, delta=0ms	PASS	docs/checks/ac1-formats.log
+AC1	upload sample-room.wav	期望=HTTP 201 且 |duration_ms - ffprobe| < 1000ms	实测=HTTP 201, api=15000ms, ffprobe=15000ms, delta=0ms	PASS	docs/checks/ac1-formats.log
+AC2	upload sample-video.mp4	期望=HTTP 422 UNSUPPORTED_FORMAT	实测=HTTP 422 UNSUPPORTED_FORMAT	PASS	docs/checks/ac2-rejections.log
+AC2	mp4 renamed to .m4a	期望=HTTP 422 UNSUPPORTED_FORMAT（ffprobe 看到视频流）	实测=HTTP 422 UNSUPPORTED_FORMAT detail=包含视频流（容器 mov）	PASS	docs/checks/ac2-rejections.log
+AC2	upload 4h06m30s flac	期望=HTTP 422 AUDIO_TOO_LONG	实测=HTTP 422 AUDIO_TOO_LONG duration_ms=14790000 limit_ms=14400000	PASS	docs/checks/ac2-rejections.log
+AC3	re-upload same sha256 in same project	期望=HTTP 409 且 existing_file_id 等于首次文件 ID	实测=first=HTTP 201, second=HTTP 409, existing_file_id=2d5a3dd9-915e-4dd6-acf6-39fed0aa9a11	PASS	docs/checks/ac3-duplicate.log
+AC4	viewer init + cross-org init	期望=HTTP 403 FORBIDDEN_ROLE；HTTP 404 PROJECT_NOT_FOUND	实测=viewer=HTTP 403 FORBIDDEN_ROLE; cross_org=HTTP 404 PROJECT_NOT_FOUND	PASS	docs/checks/ac4-permissions.log
+CLEANUP	24h 过期未完成上传	期望=定时任务回收分片并把会话标记 expired	实测=worker_exit=0, status=expired, purged_at=set, storage_multipart_dirs=0	PASS	docs/checks/cleanup-run.log

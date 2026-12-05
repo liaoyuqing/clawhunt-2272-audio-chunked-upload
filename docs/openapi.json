@@ -1,0 +1,810 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "会员空间平台 · 个人 IP 内容助手 · 录音上传接口",
+    "description": "录音分片上传与格式校验。仅接受 mp3/m4a/wav/aac/flac，单文件 ≤2GB，时长 ≤4 小时；存储走 S3 兼容适配层，桶名与密钥只从环境变量读取。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/ip/projects/{project_id}/audio/uploads": {
+      "post": {
+        "tags": [
+          "ip-audio"
+        ],
+        "summary": "初始化录音分片上传",
+        "operationId": "init_upload_api_ip_projects__project_id__audio_uploads_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitUploadResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无上传权限"
+          },
+          "404": {
+            "description": "项目不存在或跨 org"
+          },
+          "409": {
+            "description": "该项目已存在相同 sha256 的文件"
+          },
+          "422": {
+            "description": "格式/大小不合法"
+          }
+        }
+      }
+    },
+    "/api/ip/audio/uploads/{upload_id}/parts/{part_number}": {
+      "put": {
+        "tags": [
+          "ip-audio"
+        ],
+        "summary": "上传一个分片（默认 8MB，最后一片为余数）",
+        "operationId": "upload_part_api_ip_audio_uploads__upload_id__parts__part_number__put",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Upload Id"
+            }
+          },
+          {
+            "name": "part_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Part Number"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartUploadResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无上传权限"
+          },
+          "404": {
+            "description": "上传会话不存在或跨 org"
+          },
+          "410": {
+            "description": "上传会话过期"
+          },
+          "422": {
+            "description": "分片序号或大小不合法"
+          }
+        }
+      }
+    },
+    "/api/ip/audio/uploads/{upload_id}/complete": {
+      "post": {
+        "tags": [
+          "ip-audio"
+        ],
+        "summary": "校验分片齐全与整体 sha256，写 ip_audio_files",
+        "operationId": "complete_upload_api_ip_audio_uploads__upload_id__complete_post",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Upload Id"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioFileResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无上传权限"
+          },
+          "404": {
+            "description": "上传会话不存在或跨 org"
+          },
+          "409": {
+            "description": "该项目已存在相同 sha256 的文件"
+          },
+          "410": {
+            "description": "上传会话过期"
+          },
+          "422": {
+            "description": "分片缺失 / 校验失败 / 格式不符 / 时长超限"
+          }
+        }
+      }
+    },
+    "/api/ip/audio/uploads/{upload_id}": {
+      "get": {
+        "tags": [
+          "ip-audio"
+        ],
+        "summary": "查询上传进度（断点续传用）",
+        "operationId": "upload_status_api_ip_audio_uploads__upload_id__get",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Upload Id"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ip/projects/{project_id}/audio/files": {
+      "get": {
+        "tags": [
+          "ip-audio"
+        ],
+        "summary": "列出项目下已入库录音（供相邻工单转写/剪辑取用）",
+        "operationId": "list_audio_files_api_ip_projects__project_id__audio_files_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AudioFileResponse"
+                  },
+                  "title": "Response List Audio Files Api Ip Projects  Project Id  Audio Files Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ip/healthz": {
+      "get": {
+        "tags": [
+          "ip-audio"
+        ],
+        "summary": "健康检查（不访问数据库与对象存储）",
+        "description": "只读环境变量，用于负载均衡探活：不建连接、不读存储。",
+        "operationId": "healthz_api_ip_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ip/maintenance/audio/uploads/cleanup": {
+      "post": {
+        "tags": [
+          "ip-audio-maintenance"
+        ],
+        "summary": "清理超过 24 小时未完成的分片上传",
+        "operationId": "cleanup_expired_api_ip_maintenance_audio_uploads_cleanup_post",
+        "parameters": [
+          {
+            "name": "X-Maintenance-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Maintenance-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AudioFileResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "storage_backend": {
+            "type": "string",
+            "title": "Storage Backend"
+          },
+          "bucket": {
+            "type": "string",
+            "title": "Bucket"
+          },
+          "object_key": {
+            "type": "string",
+            "title": "Object Key"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "file_name",
+          "format",
+          "mime_type",
+          "size_bytes",
+          "duration_ms",
+          "sha256",
+          "storage_backend",
+          "bucket",
+          "object_key",
+          "created_at"
+        ],
+        "title": "AudioFileResponse"
+      },
+      "CleanupRequest": {
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "description": "只报告不删除，用于上线前核对",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "CleanupRequest"
+      },
+      "CleanupResponse": {
+        "properties": {
+          "scanned": {
+            "type": "integer",
+            "title": "Scanned"
+          },
+          "purged": {
+            "type": "integer",
+            "title": "Purged"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "purged_upload_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Purged Upload Ids"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scanned",
+          "purged",
+          "failed",
+          "purged_upload_ids",
+          "dry_run"
+        ],
+        "title": "CleanupResponse"
+      },
+      "CompleteUploadRequest": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Sha256",
+            "description": "客户端计算的整体 sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sha256"
+        ],
+        "title": "CompleteUploadRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InitUploadRequest": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "File Name",
+            "description": "原始文件名，扩展名决定声明格式"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size Bytes",
+            "description": "文件总字节数，必须 ≤ 2GB"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256",
+            "description": "可选的客户端整体摘要；提供时初始化阶段即可拦截同项目重复文件"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_name",
+          "size_bytes"
+        ],
+        "title": "InitUploadRequest"
+      },
+      "InitUploadResponse": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "title": "Upload Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "part_size_bytes": {
+            "type": "integer",
+            "title": "Part Size Bytes"
+          },
+          "total_parts": {
+            "type": "integer",
+            "title": "Total Parts"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "expires_at": {
+            "type": "string",
+            "title": "Expires At"
+          },
+          "part_url_template": {
+            "type": "string",
+            "title": "Part Url Template"
+          },
+          "complete_url": {
+            "type": "string",
+            "title": "Complete Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id",
+          "project_id",
+          "part_size_bytes",
+          "total_parts",
+          "file_name",
+          "format",
+          "size_bytes",
+          "expires_at",
+          "part_url_template",
+          "complete_url"
+        ],
+        "title": "InitUploadResponse"
+      },
+      "PartUploadResponse": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "title": "Upload Id"
+          },
+          "part_number": {
+            "type": "integer",
+            "title": "Part Number"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etag"
+          },
+          "uploaded_parts": {
+            "type": "integer",
+            "title": "Uploaded Parts"
+          },
+          "total_parts": {
+            "type": "integer",
+            "title": "Total Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id",
+          "part_number",
+          "size_bytes",
+          "sha256",
+          "etag",
+          "uploaded_parts",
+          "total_parts"
+        ],
+        "title": "PartUploadResponse"
+      },
+      "UploadStatusResponse": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "title": "Upload Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "uploaded_parts": {
+            "type": "integer",
+            "title": "Uploaded Parts"
+          },
+          "total_parts": {
+            "type": "integer",
+            "title": "Total Parts"
+          },
+          "missing_parts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Missing Parts"
+          },
+          "expires_at": {
+            "type": "string",
+            "title": "Expires At"
+          },
+          "audio_file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio File Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id",
+          "status",
+          "uploaded_parts",
+          "total_parts",
+          "missing_parts",
+          "expires_at",
+          "audio_file_id"
+        ],
+        "title": "UploadStatusResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "ip-audio",
+      "description": "录音分片上传与会话查询"
+    },
+    {
+      "name": "ip-audio-maintenance",
+      "description": "运维：过期分片清理"
+    }
+  ]
+}

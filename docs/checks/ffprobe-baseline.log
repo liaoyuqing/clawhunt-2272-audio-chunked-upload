@@ -1,0 +1,8 @@
+sample-speech.mp3	size=120729	duration_ms=10000	container=mp3	codec=mp3	video=False
+sample-interview.m4a	size=139478	duration_ms=12000	container=mov	codec=aac	video=False
+sample-room.wav	size=1323078	duration_ms=15000	container=wav	codec=pcm_s16le	video=False
+sample-stream.aac	size=22991	duration_ms=7893	container=aac	codec=aac	video=False
+sample-archive.flac	size=143480	duration_ms=9000	container=flac	codec=flac	video=False
+sample-video.mp4	size=45907	duration_ms=5000	container=mov	codec=aac	video=True
+sample-long.flac	size=48336200	duration_ms=14790000	container=flac	codec=flac	video=False
+sample-multipart.wav	size=13230078	duration_ms=150000	container=wav	codec=pcm_s16le	video=False

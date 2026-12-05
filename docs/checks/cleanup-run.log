@@ -1,0 +1,1 @@
+AC=CLEANUP	检查项=24h 过期未完成上传	期望=定时任务回收分片并把会话标记 expired	实测=worker_exit=0, status=expired, purged_at=set, storage_multipart_dirs=0	结果=PASS

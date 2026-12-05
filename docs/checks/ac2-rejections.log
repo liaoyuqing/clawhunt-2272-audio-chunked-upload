@@ -1,0 +1,3 @@
+AC=AC2	检查项=upload sample-video.mp4	期望=HTTP 422 UNSUPPORTED_FORMAT	实测=HTTP 422 UNSUPPORTED_FORMAT	结果=PASS
+AC=AC2	检查项=mp4 renamed to .m4a	期望=HTTP 422 UNSUPPORTED_FORMAT（ffprobe 看到视频流）	实测=HTTP 422 UNSUPPORTED_FORMAT detail=包含视频流（容器 mov）	结果=PASS
+AC=AC2	检查项=upload 4h06m30s flac	期望=HTTP 422 AUDIO_TOO_LONG	实测=HTTP 422 AUDIO_TOO_LONG duration_ms=14790000 limit_ms=14400000	结果=PASS

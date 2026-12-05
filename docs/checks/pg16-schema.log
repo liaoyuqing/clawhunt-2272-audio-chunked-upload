@@ -1,0 +1,8 @@
+server=PostgreSQL 16.16 on x86_64-pc-linux-gnu
+tables=alembic_version,iam_users,ip_audio_files,ip_audio_upload_parts,ip_audio_uploads,ip_projects
+missing_tables=none
+index uq_ip_audio_files_project_sha256_live: OK :: CREATE UNIQUE INDEX uq_ip_audio_files_project_sha256_live ON s2272mig.ip_audio_files USING btree (project_id, sha256) WHERE (deleted_at IS NULL)
+index ix_ip_audio_files_project: OK :: CREATE INDEX ix_ip_audio_files_project ON s2272mig.ip_audio_files USING btree (project_id, deleted_at)
+index ix_ip_audio_uploads_pending: OK :: CREATE INDEX ix_ip_audio_uploads_pending ON s2272mig.ip_audio_uploads USING btree (status, expires_at)
+index uq_ip_audio_upload_parts_no: OK :: CREATE UNIQUE INDEX uq_ip_audio_upload_parts_no ON s2272mig.ip_audio_upload_parts USING btree (upload_id, part_number)
+alembic_head=0001_ip_audio_upload

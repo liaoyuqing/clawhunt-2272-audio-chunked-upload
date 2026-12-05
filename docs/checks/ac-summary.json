@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-05T14:03:04.530448+00:00",
+  "checks": [
+    {
+      "ac": "AC1",
+      "item": "upload sample-speech.mp3",
+      "expected": "HTTP 201 且 |duration_ms - ffprobe| < 1000ms",
+      "actual": "HTTP 201, api=10000ms, ffprobe=10000ms, delta=0ms",
+      "status": "PASS",
+      "evidence": "docs/checks/ac1-formats.log"
+    },
+    {
+      "ac": "AC1",
+      "item": "upload sample-interview.m4a",
+      "expected": "HTTP 201 且 |duration_ms - ffprobe| < 1000ms",
+      "actual": "HTTP 201, api=12000ms, ffprobe=12000ms, delta=0ms",
+      "status": "PASS",
+      "evidence": "docs/checks/ac1-formats.log"
+    },
+    {
+      "ac": "AC1",
+      "item": "upload sample-room.wav",
+      "expected": "HTTP 201 且 |duration_ms - ffprobe| < 1000ms",
+      "actual": "HTTP 201, api=15000ms, ffprobe=15000ms, delta=0ms",
+      "status": "PASS",
+      "evidence": "docs/checks/ac1-formats.log"
+    },
+    {
+      "ac": "AC2",
+      "item": "upload sample-video.mp4",
+      "expected": "HTTP 422 UNSUPPORTED_FORMAT",
+      "actual": "HTTP 422 UNSUPPORTED_FORMAT",
+      "status": "PASS",
+      "evidence": "docs/checks/ac2-rejections.log"
+    },
+    {
+      "ac": "AC2",
+      "item": "mp4 renamed to .m4a",
+      "expected": "HTTP 422 UNSUPPORTED_FORMAT（ffprobe 看到视频流）",
+      "actual": "HTTP 422 UNSUPPORTED_FORMAT detail=包含视频流（容器 mov）",
+      "status": "PASS",
+      "evidence": "docs/checks/ac2-rejections.log"
+    },
+    {
+      "ac": "AC2",
+      "item": "upload 4h06m30s flac",
+      "expected": "HTTP 422 AUDIO_TOO_LONG",
+      "actual": "HTTP 422 AUDIO_TOO_LONG duration_ms=14790000 limit_ms=14400000",
+      "status": "PASS",
+      "evidence": "docs/checks/ac2-rejections.log"
+    },
+    {
+      "ac": "AC3",
+      "item": "re-upload same sha256 in same project",
+      "expected": "HTTP 409 且 existing_file_id 等于首次文件 ID",
+      "actual": "first=HTTP 201, second=HTTP 409, existing_file_id=2d5a3dd9-915e-4dd6-acf6-39fed0aa9a11",
+      "status": "PASS",
+      "evidence": "docs/checks/ac3-duplicate.log"
+    },
+    {
+      "ac": "AC4",
+      "item": "viewer init + cross-org init",
+      "expected": "HTTP 403 FORBIDDEN_ROLE；HTTP 404 PROJECT_NOT_FOUND",
+      "actual": "viewer=HTTP 403 FORBIDDEN_ROLE; cross_org=HTTP 404 PROJECT_NOT_FOUND",
+      "status": "PASS",
+      "evidence": "docs/checks/ac4-permissions.log"
+    },
+    {
+      "ac": "CLEANUP",
+      "item": "24h 过期未完成上传",
+      "expected": "定时任务回收分片并把会话标记 expired",
+      "actual": "worker_exit=0, status=expired, purged_at=set, storage_multipart_dirs=0",
+      "status": "PASS",
+      "evidence": "docs/checks/cleanup-run.log"
+    }
+  ]
+}
