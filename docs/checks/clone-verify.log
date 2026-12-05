@@ -1,5 +1,5 @@
-GET https://codeload.github.com/liaoyuqing/clawhunt-2272-audio-chunked-upload/tar.gz/refs/heads/main -> HTTP 200, 56337 字节
+GET https://codeload.github.com/liaoyuqing/clawhunt-2272-audio-chunked-upload/tar.gz/refs/heads/main -> HTTP 200, 56585 字节
 解包文件数=63，顶层目录=clawhunt-2272-audio-chunked-upload-main
 ..............................................sssss.....                 [100%]
-51 passed, 5 skipped in 37.20s
+51 passed, 5 skipped in 41.78s
 pytest 退出码=0（未提供 PG_TEST_URL 时 PG 集成用例跳过属预期）
