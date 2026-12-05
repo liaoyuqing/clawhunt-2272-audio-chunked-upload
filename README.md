@@ -3,7 +3,7 @@
 个人 IP 内容助手（Stage v）下的录音入库接口：前端把一集播客切成 8MB 分片直传，服务端在合并时校验分片完整性、整体 sha256、真实容器格式与音频时长，通过后写入 `ip_audio_files` 并落到 S3 兼容对象存储。
 
 - 仓库地址：https://github.com/liaoyuqing/clawhunt-2272-audio-chunked-upload
-- 交付快照：`9dd5682` 导入全部代码与 `docs/checks/` 证据；其后仅有一条 README 说明提交，main 分支 HEAD 即该提交（短 sha 见交付正文，可用 `git ls-remote https://github.com/liaoyuqing/clawhunt-2272-audio-chunked-upload main` 核对）
+- 交付快照：`9dd5682` 导入全部代码与 `docs/checks/` 证据；其后为证据与文档补提交，main 分支当前 HEAD 与文件数以交付正文为准（`git ls-remote https://github.com/liaoyuqing/clawhunt-2272-audio-chunked-upload main` 可核对）
 - 技术栈：Python 3.11 / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16；测试用 SQLite + 本地存储适配器，另有一组在 PostgreSQL 16 与 S3（moto）上复跑的集成用例
 - 全部数据为虚构样例（合成正弦波音频、虚构栏目名），不含任何真实企业或个人信息
 
