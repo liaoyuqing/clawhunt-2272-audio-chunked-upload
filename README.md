@@ -149,7 +149,7 @@ docs/checks/server-smoke.log     真实 uvicorn 启动、healthz 200、未带令
 docs/checks/clone-verify.log     从已发布仓库 tar.gz 解包的干净副本里复跑 pytest 的结果
 ```
 
-`python scripts/clone_verify.py` 会匿名下载本仓库 main 分支的 codeload tar.gz、解包到临时目录、在干净副本里跑 `pytest`，用来证明评审者按 README 拉下来的东西本身能跑；日志文件头记录了它对应的分支快照与解包文件数。
+`python scripts/clone_verify.py` 会匿名下载本仓库 main 分支的 codeload tar.gz、解包到临时目录、在干净副本里跑 `pytest`，证明评审者按 README 拉下来的东西本身能跑。这条日志必然比分支 HEAD 落后一次提交——差的正是它自己这个文件。
 
 服务启动也能自证：`python scripts/smoke_server.py` 会用 uvicorn 真起一个进程，探活 `/api/ip/healthz`、拉 `/openapi.json`、再打一次未带令牌的初始化接口确认返回 401，结果写入 `docs/checks/server-smoke.log`。
 
