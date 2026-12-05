@@ -1,6 +1,6 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0
-rootdir: E:\AI�ӵ�\Clawhunt\delivery\work\2272\repo
+rootdir: .
 configfile: pyproject.toml
 testpaths: tests
 plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
@@ -16,5 +16,5 @@ tests\test_openapi.py ...                                                [ 82%]
 tests\test_pg16_integration.py .....                                     [ 91%]
 tests\test_storage_s3.py .....                                           [100%]
 
-- generated xml file: E:\AI�ӵ�\Clawhunt\delivery\work\2272\repo\docs\checks\pytest-junit.xml -
-======================== 56 passed in 66.94s (0:01:06) ========================
+- generated xml file: .
+============================= 56 passed in 59.54s =============================
